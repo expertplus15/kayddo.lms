@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react'
-import { Route, Routes, useOutletContext, useParams } from 'react-router-dom'
+import { Navigate, Route, Routes, useOutletContext, useParams } from 'react-router-dom'
 import { RequireAuth } from '@/auth/RequireAuth'
 import { ImpersonationBanner } from '@/components/ImpersonationBanner'
 import type { ModuleDef } from '@/data/modules'
@@ -7,10 +7,12 @@ import { ModuleLayout } from '@/layouts/ModuleLayout'
 import { ComingSoon } from '@/pages/ComingSoon'
 import { GenericDashboard, GenericSubPage } from '@/pages/GenericModule'
 import { HomePage } from '@/pages/HomePage'
+import { InvitationPage } from '@/pages/InvitationPage'
 import { LoginPage } from '@/pages/LoginPage'
 import { ModuleDashboard } from '@/pages/ModuleDashboard'
 import { NotFound } from '@/pages/NotFound'
 import { StudentPage } from '@/pages/StudentPage'
+import { useTenant } from '@/tenant/TenantProvider'
 import { CoursesPage } from '@/pages/programs/CoursesPage'
 import { DraftsPage } from '@/pages/programs/DraftsPage'
 import { LessonsPage } from '@/pages/programs/LessonsPage'
@@ -24,6 +26,22 @@ const ClientsPage = lazy(() => import('@/console/ClientsPage').then(m => ({ defa
 const ClientDetailPage = lazy(() => import('@/console/ClientDetailPage').then(m => ({ default: m.ClientDetailPage })))
 const PlansPage = lazy(() => import('@/console/PlansPage').then(m => ({ default: m.PlansPage })))
 const AuditPage = lazy(() => import('@/console/AuditPage').then(m => ({ default: m.AuditPage })))
+
+// Administration d'un établissement : chargée à part aussi
+const AdminLayout = lazy(() => import('@/admin/AdminLayout').then(m => ({ default: m.AdminLayout })))
+const SettingsPage = lazy(() => import('@/admin/SettingsPage').then(m => ({ default: m.SettingsPage })))
+const MembersPage = lazy(() => import('@/admin/MembersPage').then(m => ({ default: m.MembersPage })))
+const RolesPage = lazy(() => import('@/admin/RolesPage').then(m => ({ default: m.RolesPage })))
+const SubscriptionPage = lazy(() => import('@/admin/SubscriptionPage').then(m => ({ default: m.SubscriptionPage })))
+const DomainsPage = lazy(() => import('@/admin/DomainsPage').then(m => ({ default: m.DomainsPage })))
+const AdminAuditPage = lazy(() => import('@/admin/AdminAuditPage').then(m => ({ default: m.AdminAuditPage })))
+
+/** Accueil : sur console.lms.kayddo.com, on va droit à la console. */
+function Home() {
+  const { hostKind } = useTenant()
+  if (hostKind === 'console') return <Navigate to="/console" replace />
+  return <RequireAuth><HomePage /></RequireAuth>
+}
 
 /** Pages dédiées du module « Programmes et cours ». */
 const programsPages: Record<string, () => JSX.Element> = {
@@ -63,7 +81,16 @@ export default function App() {
         <Route path="plans" element={<PlansPage />} />
         <Route path="journal" element={<AuditPage />} />
       </Route>
-      <Route path="/" element={<RequireAuth><HomePage /></RequireAuth>} />
+      <Route path="/invitation" element={<InvitationPage />} />
+      <Route path="/admin" element={<AdminLayout />}>
+        <Route index element={<SettingsPage />} />
+        <Route path="utilisateurs" element={<MembersPage />} />
+        <Route path="roles" element={<RolesPage />} />
+        <Route path="abonnement" element={<SubscriptionPage />} />
+        <Route path="adresses" element={<DomainsPage />} />
+        <Route path="journal" element={<AdminAuditPage />} />
+      </Route>
+      <Route path="/" element={<Home />} />
       <Route path="/etudiant" element={<RequireAuth><StudentPage /></RequireAuth>} />
       <Route path="/modules/:moduleId" element={<RequireAuth><ModuleLayout /></RequireAuth>}>
         <Route index element={<ModuleIndex />} />

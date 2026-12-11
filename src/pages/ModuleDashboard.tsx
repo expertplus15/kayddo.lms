@@ -3,7 +3,7 @@ import { useOutletContext } from 'react-router-dom'
 import { CoursesTable } from '@/components/CoursesTable'
 import { Icon } from '@/components/Icon'
 import { KpiCard } from '@/components/KpiCard'
-import { client } from '@/config/client'
+import { useTenant } from '@/tenant/TenantProvider'
 import { courses, moduleKpis, recentActivity, weeklyLessons } from '@/data/mock'
 import type { ModuleDef } from '@/data/modules'
 import { useI18n } from '@/i18n/I18nProvider'
@@ -17,6 +17,7 @@ function longDate(lang: string) {
 export function ModuleDashboard() {
   const module = useOutletContext<ModuleDef>()
   const { t, lang } = useI18n()
+  const { name: tenantName } = useTenant()
   if (!module.ready) return <ComingSoon />
 
   const max = Math.max(...weeklyLessons.map(d => d.value))
@@ -27,7 +28,7 @@ export function ModuleDashboard() {
         <Icon name={module.icon} size={150} stroke="var(--accent)" width={1.2} className="pointer-events-none absolute -end-4 -top-6 opacity-[.07]" />
         <h1 className="font-display text-2xl font-bold">{t(module.label)}</h1>
         <span className="mt-1.5 block h-1 w-12 rounded-full bg-kgreen" />
-        <p className="mt-2 text-sm text-muted">{longDate(lang)} · {client.name}</p>
+        <p className="mt-2 text-sm text-muted">{longDate(lang)} · {tenantName}</p>
       </section>
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">

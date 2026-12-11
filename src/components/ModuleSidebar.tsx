@@ -5,12 +5,14 @@ import { moduleNav } from '@/data/moduleConfigs'
 import type { ModuleDef } from '@/data/modules'
 import { useI18n } from '@/i18n/I18nProvider'
 import { cn } from '@/lib/cn'
+import { useTenant } from '@/tenant/TenantProvider'
 import { Icon } from './Icon'
 import { Tile3D } from './Tile3D'
 import { PoweredBy } from './Wordmark'
 
 export function ModuleSidebar({ module, open, onClose }: { module: ModuleDef; open: boolean; onClose: () => void }) {
   const { t, tx } = useI18n()
+  const { shortName } = useTenant()
   const sections = moduleNav(module.id)
   const base = `/modules/${module.id}`
   return (
@@ -25,7 +27,7 @@ export function ModuleSidebar({ module, open, onClose }: { module: ModuleDef; op
             <Tile3D colors={module.colors} size={44} radius={14}><Icon name={module.icon} size={22} stroke="#fff" /></Tile3D>
             <div className="min-w-0">
               <p className="truncate font-display text-[15px] font-bold leading-tight">{t(module.label)}</p>
-              <p className="text-xs text-white/55">{client.shortName} · LMS</p>
+              <p className="text-xs text-white/55">{shortName} · LMS</p>
             </div>
           </div>
           <Link to="/" className="mt-4 flex items-center justify-center gap-2 rounded-xl border border-white/15 py-2 text-sm text-white/85 hover:bg-white/5">

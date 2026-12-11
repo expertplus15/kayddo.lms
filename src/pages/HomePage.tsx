@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Clock, Search } from 'lucide-react'
+import { Building2, Clock, Lock, Search, ShieldCheck } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { Icon } from '@/components/Icon'
 import { KalyFloating } from '@/components/KalyRobot'
@@ -7,22 +7,32 @@ import { KpiCard } from '@/components/KpiCard'
 import { Tile3D } from '@/components/Tile3D'
 import { TopBar } from '@/components/TopBar'
 import { PoweredBy } from '@/components/Wordmark'
-import { client } from '@/config/client'
 import { homeKpis } from '@/data/mock'
 import { allModules, findModule, moduleGroups, recentModuleIds, type ModuleDef } from '@/data/modules'
 import { useI18n } from '@/i18n/I18nProvider'
 import { cn } from '@/lib/cn'
+import { useAuth } from '@/auth/AuthProvider'
+import { OPEN_STATUSES, useTenant } from '@/tenant/TenantProvider'
 
 /** « Mon espace » ouvre l'espace étudiant ; les autres modules ouvrent leur tableau de bord. */
 const moduleHref = (id: string) => (id === 'my-space' ? '/etudiant' : `/modules/${id}`)
 
 function ModuleTile({ m }: { m: ModuleDef }) {
-  const { t } = useI18n()
+  const { t, tx } = useI18n()
+  const { moduleAllowed } = useTenant()
+  const locked = !moduleAllowed(m.id)
   return (
-    <Link to={moduleHref(m.id)} className="group flex w-[120px] flex-col items-center gap-2.5 text-center outline-none">
-      <span className="relative">
+    <Link
+      to={locked ? `/modules/${m.id}` : moduleHref(m.id)}
+      title={locked ? tx({ fr: 'Passez au plan supérieur', en: 'Upgrade your plan', ar: 'انتقل إلى خطة أعلى' }) : undefined}
+      className={cn('group flex w-[120px] flex-col items-center gap-2.5 text-center outline-none', locked && 'opacity-60')}
+    >
+      <span className={cn('relative', locked && 'grayscale')}>
         <Tile3D colors={m.colors} size={96} radius={26} soft><Icon name={m.icon} size={40} stroke="#fff" width={1.9} /></Tile3D>
-        {m.badge && (
+        {locked && (
+          <span className="absolute -end-1.5 -bottom-1.5 grid size-8 place-items-center rounded-full bg-ink text-white ring-2 ring-white"><Lock size={14} /></span>
+        )}
+        {!locked && m.badge && (
           <span className="absolute -end-1.5 -top-1.5 grid min-w-6 place-items-center rounded-full bg-[#E5484D] px-1.5 py-0.5 text-[11px] font-bold text-white ring-2 ring-white">{m.badge}</span>
         )}
       </span>
@@ -33,8 +43,45 @@ function ModuleTile({ m }: { m: ModuleDef }) {
   )
 }
 
+/** Bandeau d'état : super admin sans client, ou abonnement à régler (vu par l'administrateur). */
+function SpaceNotice() {
+  const { tx } = useI18n()
+  const { access } = useAuth()
+  const tenant = useTenant()
+  if (access?.is_platform_admin && !tenant.activeId) {
+    return (
+      <div className="glass mt-4 flex flex-wrap items-center gap-3 rounded-2xl px-5 py-4 text-sm">
+        <ShieldCheck size={20} className="text-kgreen-deep" />
+        <span className="flex-1 text-ink-2">{tx({
+          fr: "Vous n'êtes membre d'aucun client. Ouvrez la console, ou agissez pour un client depuis sa fiche (support).",
+          en: "You aren't a member of any client. Open the console, or act for a client from its page (support).",
+          ar: 'لست عضوًا في أي عميل. افتح وحدة التحكم، أو تصرف باسم عميل من صفحته (الدعم).',
+        })}</span>
+        <Link to="/console" className="rounded-xl bg-ink px-3.5 py-2 font-semibold text-white">Console</Link>
+      </div>
+    )
+  }
+  const status = tenant.ctx?.tenant.status
+  if (tenant.ctx?.is_admin && status && status !== 'active' && status !== 'trial') {
+    const closed = !OPEN_STATUSES.includes(status)
+    return (
+      <div className={cn('mt-4 flex flex-wrap items-center gap-3 rounded-2xl px-5 py-4 text-sm ring-1', closed ? 'bg-[#FDE8E8] text-[#B42318] ring-[#F6C9C6]' : 'bg-[#FFF4DE] text-[#9A6200] ring-[#F7DDA6]')}>
+        <span className="flex-1">{closed
+          ? tx({ fr: "L'espace est suspendu : vos utilisateurs n'y ont plus accès.", en: 'The space is suspended: your users can no longer sign in.', ar: 'المساحة موقوفة: لم يعد بإمكان مستخدميك الدخول.' })
+          : tx({ fr: "L'abonnement est en délai de grâce : réglez-le pour éviter la suspension.", en: 'The subscription is in its grace period: settle it to avoid suspension.', ar: 'الاشتراك في فترة السماح: قم بتسويته لتجنب الإيقاف.' })}</span>
+        <Link to="/admin/abonnement" className="rounded-xl bg-white px-3.5 py-2 font-semibold text-ink ring-1 ring-line">{tx({ fr: 'Voir l’abonnement', en: 'See subscription', ar: 'عرض الاشتراك' })}</Link>
+      </div>
+    )
+  }
+  return null
+}
+
 export function HomePage() {
-  const { t } = useI18n()
+  const { t, tx } = useI18n()
+  const { configured, session } = useAuth()
+  const tenant = useTenant()
+  const displayName = !configured ? 'Dr Djilani'
+    : ((session?.user.user_metadata?.full_name as string | undefined) || session?.user.email?.split('@')[0] || '')
   const [view, setView] = useState<'groups' | 'all'>('groups')
   const [query, setQuery] = useState('')
   const q = query.trim().toLowerCase()
@@ -48,8 +95,8 @@ export function HomePage() {
           <div className="flex flex-wrap items-center gap-5">
             <span className="brand-3d grid size-16 place-items-center rounded-2xl text-white"><Icon name="cap" size={32} stroke="#fff" /></span>
             <div className="min-w-0 flex-1">
-              <p className="text-sm font-semibold text-kgreen-deep">{t('home.space')} {client.name}</p>
-              <h1 className="font-display text-3xl font-bold tracking-tight">{t('home.hello', { name: 'Dr Djilani' })}</h1>
+              <p className="text-sm font-semibold text-kgreen-deep">{t('home.space')} {tenant.name}</p>
+              <h1 className="font-display text-3xl font-bold tracking-tight">{t('home.hello', { name: displayName })}</h1>
               <p className="text-ink-2">{t('home.subtitle')}</p>
             </div>
           </div>
@@ -59,6 +106,15 @@ export function HomePage() {
             <KpiCard label={t('kpi.activeExams')} value={homeKpis.activeExams} icon="exam" />
           </div>
         </section>
+
+        <SpaceNotice />
+        {tenant.ctx?.is_admin && (
+          <Link to="/admin" className="glass mt-4 flex items-center gap-3 rounded-2xl px-5 py-3 text-sm hover:bg-white">
+            <Building2 size={18} className="text-kgreen-deep" />
+            <span className="font-semibold text-ink">{tx({ fr: 'Administration de l’établissement', en: 'Institution administration', ar: 'إدارة المؤسسة' })}</span>
+            <span className="text-muted">{tx({ fr: 'réglages, utilisateurs, abonnement', en: 'settings, users, subscription', ar: 'الإعدادات، المستخدمون، الاشتراك' })}</span>
+          </Link>
+        )}
 
         <div className="mt-6 flex flex-wrap items-center gap-3">
           <label className="glass flex min-w-[260px] flex-1 items-center gap-2 rounded-2xl px-4 py-3">

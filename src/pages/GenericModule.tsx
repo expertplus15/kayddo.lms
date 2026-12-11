@@ -5,7 +5,7 @@ import { GenericTable } from '@/components/GenericTable'
 import { Icon } from '@/components/Icon'
 import { KpiCard } from '@/components/KpiCard'
 import { PageHeader } from '@/components/PageHeader'
-import { client } from '@/config/client'
+import { useTenant } from '@/tenant/TenantProvider'
 import { moduleConfigs } from '@/data/moduleConfigs'
 import type { ModuleDef } from '@/data/modules'
 import { useI18n } from '@/i18n/I18nProvider'
@@ -20,6 +20,7 @@ function longDate(lang: string) {
 export function GenericDashboard() {
   const module = useOutletContext<ModuleDef>()
   const { t, tx, lang } = useI18n()
+  const { name: tenantName } = useTenant()
   const cfg = moduleConfigs[module.id]
   if (!cfg) return <ComingSoon />
 
@@ -29,7 +30,7 @@ export function GenericDashboard() {
         <Icon name={module.icon} size={150} stroke="var(--accent)" width={1.2} className="pointer-events-none absolute -end-4 -top-6 opacity-[.07]" />
         <h1 className="font-display text-2xl font-bold">{t(module.label)}</h1>
         <span className="mt-1.5 block h-1 w-12 rounded-full bg-kgreen" />
-        <p className="mt-2 text-sm text-muted">{longDate(lang)} · {client.name}</p>
+        <p className="mt-2 text-sm text-muted">{longDate(lang)} · {tenantName}</p>
       </section>
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">

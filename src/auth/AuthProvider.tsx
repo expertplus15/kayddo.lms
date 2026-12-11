@@ -27,6 +27,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const loadAccess = useCallback(async (s: Session | null) => {
     if (!supabase || !s) { setAccess(null); return }
+    // invitations en attente pour cette adresse confirmée : acceptées à la connexion
+    await supabase.rpc('accept_my_invitations').then(() => undefined, () => undefined)
     const { data, error } = await supabase.rpc('my_access')
     setAccess(error ? { is_platform_admin: false, memberships: [] } : (data as Access))
   }, [])

@@ -275,6 +275,15 @@ function DomainsCard({ tenantId, domains, onChange }: { tenantId: string; domain
           <li key={d.id} className="flex items-center gap-2 py-2">
             <span className="text-ink">{d.hostname}</span>
             {d.is_primary && <span className="rounded-full bg-mint px-2 py-0.5 text-[11px] font-semibold text-kgreen-deep">{tx({ fr: 'principale', en: 'primary', ar: 'رئيسي' })}</span>}
+            {d.verified_at
+              ? <span className="text-[11px] font-semibold text-[#0E7C66]">{tx({ fr: 'vérifiée', en: 'verified', ar: 'تم التحقق' })}</span>
+              : (
+                <button className="rounded-full bg-[#FFF4DE] px-2 py-0.5 text-[11px] font-semibold text-[#9A6200] hover:bg-[#F7DDA6]"
+                  title={tx({ fr: 'À faire une fois le réglage DNS du client constaté', en: 'Do this once the client’s DNS setting is in place', ar: 'بعد التأكد من إعداد DNS لدى العميل' })}
+                  onClick={() => { if (window.confirm(tx({ fr: `Marquer ${d.hostname} comme vérifiée ? L'espace du client s'ouvrira à cette adresse.`, en: `Mark ${d.hostname} as verified? The client's workspace will open at this address.`, ar: `تأكيد ${d.hostname}؟ ستفتح مساحة العميل على هذا العنوان.` }))) void s.run(() => supabase!.from('tenant_domains').update({ verified_at: new Date().toISOString() }).eq('id', d.id)) }}>
+                  {tx({ fr: 'à vérifier', en: 'to verify', ar: 'للتحقق' })}
+                </button>
+              )}
             {!d.is_primary && (
               <button className="ms-auto text-muted hover:text-[#B42318]" aria-label={tx({ fr: 'Retirer', en: 'Remove', ar: 'إزالة' })}
                 onClick={() => { if (window.confirm(tx({ fr: `Retirer ${d.hostname} ?`, en: `Remove ${d.hostname}?`, ar: `إزالة ${d.hostname}؟` }))) void s.run(() => supabase!.from('tenant_domains').delete().eq('id', d.id)) }}>
@@ -284,11 +293,11 @@ function DomainsCard({ tenantId, domains, onChange }: { tenantId: string; domain
           </li>
         ))}
       </ul>
-      <form className="flex gap-2" onSubmit={e => { e.preventDefault(); void s.run(() => supabase!.from('tenant_domains').insert({ tenant_id: tenantId, hostname: host.trim().toLowerCase() })).then(() => setHost('')) }}>
+      <form className="flex gap-2" onSubmit={e => { e.preventDefault(); void s.run(() => supabase!.from('tenant_domains').insert({ tenant_id: tenantId, hostname: host.trim().toLowerCase(), verified_at: host.trim().toLowerCase().endsWith('.lms.kayddo.com') ? new Date().toISOString() : null })).then(() => setHost('')) }}>
         <Input placeholder="lms.ecole.com" pattern="[a-zA-Z0-9.-]+" required value={host} onChange={e => setHost(e.target.value)} />
         <Button variant="ghost" disabled={s.busy}>{tx({ fr: 'Ajouter', en: 'Add', ar: 'إضافة' })}</Button>
       </form>
-      <p className="mt-2 text-xs text-muted">{tx({ fr: 'Une adresse propre au client devra aussi être réglée chez son hébergeur de domaine (lot 3).', en: 'A custom domain must also be set up at the client’s DNS host (lot 3).', ar: 'يجب ضبط النطاق الخاص لدى مزود النطاق أيضًا.' })}</p>
+      <p className="mt-2 text-xs text-muted">{tx({ fr: 'Une adresse propre au client devra aussi être réglée chez son hébergeur de domaine puis être marquée vérifiée ici.', en: 'A custom domain must also be set up at the client’s DNS host, then marked verified here.', ar: 'يجب ضبط النطاق الخاص لدى مزود النطاق أيضًا.' })}</p>
       {s.err && <div className="mt-2"><Notice>{s.err}</Notice></div>}
     </Card>
   )

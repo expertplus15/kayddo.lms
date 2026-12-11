@@ -30,6 +30,20 @@ Les écrans affichent encore des **exemples** (`src/data/mock.ts`). La connexion
   (création en une fois : fiche, sous-domaine `<adresse>.lms.kayddo.com`, essai, invitation de
   l'administrateur), fiche client (abonnement, quotas, image, adresses, invitations), plans et prix, journal.
 
+## Espace client (lot 3)
+
+- Chaque établissement s'ouvre à son adresse `<adresse>.lms.kayddo.com`, ou à une adresse à lui une fois
+  vérifiée par Kayddo. `console.lms.kayddo.com` ouvre la console. Sur une adresse de client, seuls ses
+  membres entrent. En local, `?client=<adresse>` choisit l'établissement (ex. `http://localhost:5173/?client=demo`).
+- Image du client appliquée partout : nom, couleur, logo, photo et phrase d'accueil de la page de connexion.
+  Les fichiers vont dans le stockage `tenant-assets/<id du client>/`, 2 Mo au plus.
+- Modules hors plan grisés avec un cadenas ; ouvrir l'un d'eux affiche « Passez au plan supérieur ».
+- Langue : celle choisie par la personne, sinon celle par défaut de l'établissement. L'arabe s'affiche de droite à gauche.
+- Administration (`/admin`, administrateurs du client seulement, vérifié aussi par la base) : établissement et image,
+  utilisateurs et invitations, rôles et droits, abonnement (lecture seule), adresses web, journal.
+- Invitations : lien `/invitation?t=…` valable 14 jours, qui ne sert qu'avec l'adresse e-mail invitée, confirmée.
+  Le quota d'utilisateurs est vérifié dès l'invitation. Un établissement garde toujours au moins un administrateur actif.
+
 ## Configuration
 
 ```bash
@@ -65,22 +79,24 @@ Pour vérifier la version de production : `npm run build` puis `npm run preview`
 | `/etudiant` | Espace étudiant |
 | `/connexion` | Connexion, inscription, mot de passe oublié |
 | `/console` | Console du super admin : tableau de bord, clients, plans et prix, journal |
+| `/admin` | Administration d'un établissement : réglages et image, utilisateurs, rôles, abonnement, adresses, journal |
+| `/invitation?t=…` | Accepter une invitation |
 
 Langues : français, anglais et arabe (de droite à gauche), via le sélecteur FR / EN / عربي.
 
 ## Organisation
 
-- `src/config/client.ts` : couche client (nom de l'établissement, couleur d'accent, campus, années). Viendra de Supabase plus tard.
+- `src/tenant/` : établissement ouvert (adresse, image, plan, droits), lu dans Supabase. `src/config/client.ts` sert seulement en mode démonstration, sans base.
 - `src/index.css` : couche Kayddo fixe (couleurs, polices, verre, relief 3D, menu latéral).
 - `src/i18n/` : textes FR, EN, AR.
 - `src/data/` : modules, icônes et données d'exemple. `moduleConfigs.ts` décrit le menu, les chiffres, le graphique et le tableau de chaque module : pour changer un module, on modifie ce fichier.
 - `src/components/` : tuiles 3D, cartes de chiffres clés, tableau, Kaly, barre du haut, menu latéral.
 - `src/pages/` et `src/layouts/` : les écrans.
 - `src/console/` : console du super admin.
+- `src/admin/` : administration d'un établissement.
 
 ## Prochaines étapes (chacune avec ton accord)
 
-3. Espace client : image et réglages de l'établissement, utilisateurs et invitations, hébergement et adresses.
 4. Mode Académique.
 5. Mode Formation.
 6. Kaly.

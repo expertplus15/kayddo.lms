@@ -5,22 +5,29 @@ import { useAuth } from '@/auth/AuthProvider'
 import { Icon } from '@/components/Icon'
 import { LangSwitch } from '@/components/LangSwitch'
 import { PoweredBy } from '@/components/Wordmark'
-import { client } from '@/config/client'
 import { useI18n } from '@/i18n/I18nProvider'
+import { useTenant } from '@/tenant/TenantProvider'
+
+type LoginState = { from?: string; email?: string; mode?: 'signin' | 'signup' } | null
 
 export function LoginPage() {
-  const { t } = useI18n()
+  const { t, lang } = useI18n()
   const navigate = useNavigate()
-  const [email, setEmail] = useState('')
+  const location = useLocation()
+  const st = location.state as LoginState
+  const tenant = useTenant()
+  const brand = tenant.publicTenant
+  const [email, setEmail] = useState(st?.email ?? '')
   const [password, setPassword] = useState('')
   const [fullName, setFullName] = useState('')
-  const [mode, setMode] = useState<'signin' | 'signup'>('signin')
+  const [mode, setMode] = useState<'signin' | 'signup'>(st?.mode ?? 'signin')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
   const auth = useAuth()
-  const location = useLocation()
-  const from = (location.state as { from?: string } | null)?.from || '/'
+  const from = st?.from || '/'
+  const logo = brand?.logo_url
+  const tagline = brand?.login_tagline?.[lang] || brand?.login_tagline?.fr || t('login.tagline')
 
   if (auth.configured && auth.session) return <Navigate to={from} replace />
 
@@ -53,19 +60,31 @@ export function LoginPage() {
   return (
     <div className="grid min-h-screen lg:grid-cols-[1.1fr_1fr]">
       <aside className="side-panel relative hidden flex-col justify-between overflow-hidden p-10 text-white lg:flex">
-        <div className="flex items-center gap-3">
-          <span className="brand-3d grid size-12 place-items-center rounded-2xl"><Icon name="cap" size={26} stroke="#fff" /></span>
+        {brand?.login_photo_url && (
+          <>
+            <img src={brand.login_photo_url} alt="" className="absolute inset-0 size-full object-cover opacity-35" />
+            <span className="absolute inset-0 bg-gradient-to-t from-ink/80 to-ink/30" />
+          </>
+        )}
+        <div className="relative flex items-center gap-3">
+          {logo
+            ? <img src={logo} alt="" className="size-12 rounded-2xl bg-white object-contain p-1.5" />
+            : <span className="brand-3d grid size-12 place-items-center rounded-2xl"><Icon name="cap" size={26} stroke="#fff" /></span>}
           <div>
-            <p className="font-display text-lg font-bold">{client.name}</p>
+            <p className="font-display text-lg font-bold">{tenant.name}</p>
             <p className="text-xs font-semibold tracking-wider text-white/55">{t('login.space')}</p>
           </div>
         </div>
-        <p className="max-w-md font-display text-4xl leading-tight font-bold">{t('login.tagline')}</p>
-        <PoweredBy label={t('common.poweredBy')} light />
+        <p className="relative max-w-md font-display text-4xl leading-tight font-bold">{tagline}</p>
+        <div className="relative"><PoweredBy label={t('common.poweredBy')} light /></div>
       </aside>
 
       <main className="flex flex-col items-center justify-center px-4 py-10">
         <div className="mb-6 self-end lg:absolute lg:end-6 lg:top-6"><LangSwitch /></div>
+        <div className="mb-5 flex items-center gap-3 lg:hidden">
+          {logo ? <img src={logo} alt="" className="size-10 rounded-xl bg-white object-contain p-1 ring-1 ring-line" /> : null}
+          <p className="font-display text-lg font-bold">{tenant.name}</p>
+        </div>
         <form onSubmit={submit} className="glass w-full max-w-[440px] rounded-3xl p-9">
           <h1 className="font-display text-2xl font-bold">{t(mode === 'signin' ? 'login.title' : 'login.signupTitle')}</h1>
           <p className="mt-1 text-sm text-muted">{t(mode === 'signin' ? 'login.intro' : 'login.signupIntro')}</p>
