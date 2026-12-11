@@ -1,0 +1,92 @@
+@import "tailwindcss";
+
+/* Couche Kayddo (fixe) : couleurs système, polices, effets. */
+@theme {
+  --font-sans: "Inter", system-ui, sans-serif;
+  --font-display: "Space Grotesk", "Inter", sans-serif;
+  --color-ink: #131C26;
+  --color-ink-2: #4A5763;
+  --color-muted: #5D6B77;
+  --color-line: #E3E9EC;
+  --color-page: #F1F5F6;
+  --color-mint: #DDF2EA;
+  --color-kgreen: #14A37F;
+  --color-kgreen-light: #22C08A;
+  --color-kgreen-deep: #0E7C66;
+}
+
+/* Couche client (modifiable) : la couleur d'accent vient de src/config/client.ts. */
+:root {
+  --accent: #14A37F;
+}
+
+html, body, #root { min-height: 100%; }
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  color: var(--color-ink);
+  background:
+    radial-gradient(900px 520px at 6% 0%, rgb(34 192 138 / .13), transparent 60%),
+    radial-gradient(820px 560px at 96% 18%, rgb(91 155 255 / .11), transparent 60%),
+    radial-gradient(760px 520px at 30% 92%, rgb(155 123 255 / .08), transparent 60%),
+    #F1F5F6;
+  background-attachment: fixed;
+}
+
+@layer components {
+  /* Verre léger */
+  .glass {
+    background: rgb(255 255 255 / .82);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid var(--color-line);
+    box-shadow: 0 4px 14px rgb(19 28 38 / .04), inset 0 1px 0 #fff;
+  }
+  /* Carte de chiffre clé (style Caisse Kayddo Commerce) */
+  .kpi-card {
+    background: linear-gradient(100deg, rgb(255 255 255 / .96) 0%, rgb(226 246 237 / .96) 100%);
+    border: 1px solid #DCEFE6;
+    box-shadow: 0 6px 18px rgb(19 28 38 / .04), inset 0 1px 0 #fff;
+  }
+  /* Relief 3D des tuiles */
+  .tile-3d {
+    box-shadow:
+      inset 0 2px 0 rgb(255 255 255 / .5),
+      inset 0 -8px 0 rgb(0 0 0 / .17),
+      inset 0 0 0 1px rgb(255 255 255 / .18),
+      0 18px 26px -10px var(--glow, rgb(14 124 102 / .5)),
+      0 4px 8px rgb(19 28 38 / .10);
+    transition: transform .2s ease, filter .2s ease;
+  }
+  .group:hover .tile-3d {
+    transform: perspective(500px) rotateX(12deg) translateY(-5px);
+    filter: brightness(1.05);
+  }
+  .tile-gloss {
+    background: linear-gradient(180deg, rgb(255 255 255 / .42) 0%, rgb(255 255 255 / 0) 100%);
+    border-radius: 22px 22px 60% 60% / 22px 22px 30% 30%;
+  }
+  .brand-3d {
+    background:
+      radial-gradient(circle at 28% 16%, rgb(255 255 255 / .5) 0%, rgb(255 255 255 / 0) 46%),
+      linear-gradient(140deg, #2BD39A 0%, var(--accent) 50%, var(--color-kgreen-deep) 100%);
+    box-shadow: inset 0 2px 0 rgb(255 255 255 / .45), inset 0 -4px 0 rgb(0 0 0 / .16), 0 10px 20px -6px rgb(20 163 127 / .55);
+  }
+  /* Menu latéral sombre des modules */
+  .side-panel {
+    background:
+      radial-gradient(420px 320px at 30% 105%, rgb(20 163 127 / .30), transparent 70%),
+      linear-gradient(180deg, #0E151C 0%, #111A21 60%, #0F2620 100%);
+  }
+  /* Onglet actif adouci (validé le 11 déc.) */
+  .side-active {
+    background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 65%, transparent) 0%, color-mix(in srgb, var(--accent) 35%, transparent) 100%);
+    border: 1px solid rgb(127 224 190 / .22);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / .14), 0 6px 16px -10px rgb(34 192 138 / .45);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tile-3d { transition: none; }
+  .group:hover .tile-3d { transform: none; }
+}
