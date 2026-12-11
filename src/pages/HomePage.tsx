@@ -90,7 +90,7 @@ export function HomePage() {
               const mods = g.modules.filter(match)
               if (!mods.length) return null
               return (
-                <section key={g.id} className="glass rounded-3xl p-5" style={{ backgroundColor: undefined, backgroundImage: `linear-gradient(${g.tint}, ${g.tint})` }}>
+                <section key={g.id} className="glass glass-soft rounded-3xl p-5" style={{ backgroundImage: `linear-gradient(${g.tint}, ${g.tint})` }}>
                   <h2 className="font-display text-lg font-bold">{t(g.label)}</h2>
                   <p className="mb-4 text-sm text-muted">{t(g.hint)}</p>
                   <div className="flex flex-wrap gap-x-3 gap-y-5">{mods.map(m => <ModuleTile key={m.id} m={m} />)}</div>
