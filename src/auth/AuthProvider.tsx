@@ -2,8 +2,9 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import type { Session } from '@supabase/supabase-js'
 import { isSupabaseConfigured, supabase } from '@/lib/supabase'
 
-export type Membership = { tenant_id: string; slug: string; name: string; role: string; status: string }
-export type Access = { is_platform_admin: boolean; memberships: Membership[] }
+export type Membership = { tenant_id: string; slug: string; name: string; tenant_status?: string; role: string; status: string }
+export type Impersonation = { tenant_id: string; slug: string; name: string; reason: string; expires_at: string }
+export type Access = { is_platform_admin: boolean; memberships: Membership[]; impersonation?: Impersonation | null }
 
 type AuthCtx = {
   configured: boolean

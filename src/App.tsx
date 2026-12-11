@@ -1,5 +1,7 @@
+import { lazy, Suspense } from 'react'
 import { Route, Routes, useOutletContext, useParams } from 'react-router-dom'
 import { RequireAuth } from '@/auth/RequireAuth'
+import { ImpersonationBanner } from '@/components/ImpersonationBanner'
 import type { ModuleDef } from '@/data/modules'
 import { ModuleLayout } from '@/layouts/ModuleLayout'
 import { ComingSoon } from '@/pages/ComingSoon'
@@ -14,6 +16,14 @@ import { DraftsPage } from '@/pages/programs/DraftsPage'
 import { LessonsPage } from '@/pages/programs/LessonsPage'
 import { ProgramsPage } from '@/pages/programs/ProgramsPage'
 import { SchedulePage } from '@/pages/programs/SchedulePage'
+
+// Console du super admin : chargée à part, seulement quand on l'ouvre
+const ConsoleLayout = lazy(() => import('@/console/ConsoleLayout').then(m => ({ default: m.ConsoleLayout })))
+const ConsoleDashboard = lazy(() => import('@/console/ConsoleDashboard').then(m => ({ default: m.ConsoleDashboard })))
+const ClientsPage = lazy(() => import('@/console/ClientsPage').then(m => ({ default: m.ClientsPage })))
+const ClientDetailPage = lazy(() => import('@/console/ClientDetailPage').then(m => ({ default: m.ClientDetailPage })))
+const PlansPage = lazy(() => import('@/console/PlansPage').then(m => ({ default: m.PlansPage })))
+const AuditPage = lazy(() => import('@/console/AuditPage').then(m => ({ default: m.AuditPage })))
 
 /** Pages dédiées du module « Programmes et cours ». */
 const programsPages: Record<string, () => JSX.Element> = {
@@ -41,8 +51,18 @@ function ModulePage() {
 
 export default function App() {
   return (
+    <>
+    <ImpersonationBanner />
+    <Suspense fallback={<div className="grid min-h-screen place-items-center text-sm text-muted">…</div>}>
     <Routes>
       <Route path="/connexion" element={<LoginPage />} />
+      <Route path="/console" element={<ConsoleLayout />}>
+        <Route index element={<ConsoleDashboard />} />
+        <Route path="clients" element={<ClientsPage />} />
+        <Route path="clients/:id" element={<ClientDetailPage />} />
+        <Route path="plans" element={<PlansPage />} />
+        <Route path="journal" element={<AuditPage />} />
+      </Route>
       <Route path="/" element={<RequireAuth><HomePage /></RequireAuth>} />
       <Route path="/etudiant" element={<RequireAuth><StudentPage /></RequireAuth>} />
       <Route path="/modules/:moduleId" element={<RequireAuth><ModuleLayout /></RequireAuth>}>
@@ -52,5 +72,7 @@ export default function App() {
       </Route>
       <Route path="*" element={<NotFound />} />
     </Routes>
+    </Suspense>
+    </>
   )
 }

@@ -68,7 +68,7 @@ export function TopBar({ variant, notifications, onMenu }: { variant: 'home' | '
           <Moon size={20} />
         </button>
         {auth.access?.is_platform_admin && (
-          <span className="hidden rounded-full bg-ink px-2.5 py-1 text-[11px] font-bold tracking-wide text-white md:inline">{t('auth.superAdmin')}</span>
+          <Link to="/console" className="hidden rounded-full bg-ink px-2.5 py-1 text-[11px] font-bold tracking-wide text-white hover:bg-ink/85 md:inline">{t('auth.superAdmin')}</Link>
         )}
         <span className="grid size-9 place-items-center rounded-full bg-ink font-display text-sm font-bold text-white" title={auth.session?.user.email ?? t('top.account')}>
           {auth.session ? initialsOf(auth.session) : 'DS'}

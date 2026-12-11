@@ -16,6 +16,20 @@ Les écrans affichent encore des **exemples** (`src/data/mock.ts`). La connexion
 - `supabase/tests/rls_isolation.sql` : test d'isolation (deux clients fictifs, tout est annulé à la fin).
   Il doit se terminer par le message `RLS_OK`.
 
+## Abonnements et console super admin (lot 2)
+
+- Plans, modules inclus, quotas, prix (USD, EUR, DJF), coupons, moyens de paiement, factures, paiements,
+  compteurs d'usage et options sont en base : rien n'est écrit en dur. Six plans de départ, sans prix.
+- Cycle d'un abonnement : essai → actif → délai de grâce → suspendu → résilié. Chaque nuit (pg_cron,
+  5 h 15 UTC), la base passe un essai ou une période échue en délai de grâce, puis en suspendu.
+  Le statut du client suit celui de son abonnement.
+- Quota d'utilisateurs appliqué par la base : au-delà, l'ajout d'un membre est refusé.
+- « Agir pour le client » : le super admin agit comme administrateur d'un client pour 5 à 120 minutes,
+  avec un motif ; un bandeau reste visible et chaque action est marquée `impersonated_by` dans le journal.
+- Console (`/console`, super admin seulement, vérifié aussi par la base) : tableau de bord, clients
+  (création en une fois : fiche, sous-domaine `<adresse>.lms.kayddo.com`, essai, invitation de
+  l'administrateur), fiche client (abonnement, quotas, image, adresses, invitations), plans et prix, journal.
+
 ## Configuration
 
 ```bash
@@ -49,7 +63,8 @@ Pour vérifier la version de production : `npm run build` puis `npm run preview`
 | `/modules/<module>` | Les 13 autres modules : tableau de bord (chiffres clés, graphique, activité, tableau de données) et leurs pages de menu |
 | `/modules/my-space` (tuile « Mon espace ») | Ouvre l'espace étudiant |
 | `/etudiant` | Espace étudiant |
-| `/connexion` | Connexion (démo, aucun compte vérifié) |
+| `/connexion` | Connexion, inscription, mot de passe oublié |
+| `/console` | Console du super admin : tableau de bord, clients, plans et prix, journal |
 
 Langues : français, anglais et arabe (de droite à gauche), via le sélecteur FR / EN / عربي.
 
@@ -61,11 +76,13 @@ Langues : français, anglais et arabe (de droite à gauche), via le sélecteur F
 - `src/data/` : modules, icônes et données d'exemple. `moduleConfigs.ts` décrit le menu, les chiffres, le graphique et le tableau de chaque module : pour changer un module, on modifie ce fichier.
 - `src/components/` : tuiles 3D, cartes de chiffres clés, tableau, Kaly, barre du haut, menu latéral.
 - `src/pages/` et `src/layouts/` : les écrans.
+- `src/console/` : console du super admin.
 
 ## Prochaines étapes (chacune avec ton accord)
 
-1. Créer le dépôt GitHub et y envoyer ce code.
-2. Créer le projet Supabase : comptes, établissements, cours, inscriptions.
-3. Remplacer les données d'exemple par les vraies données.
+3. Espace client : image et réglages de l'établissement, utilisateurs et invitations, hébergement et adresses.
+4. Mode Académique.
+5. Mode Formation.
+6. Kaly.
 
 Propulsé par kay[dd]o.
