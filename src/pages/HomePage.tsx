@@ -21,7 +21,7 @@ function ModuleTile({ m }: { m: ModuleDef }) {
   return (
     <Link to={moduleHref(m.id)} className="group flex w-[120px] flex-col items-center gap-2.5 text-center outline-none">
       <span className="relative">
-        <Tile3D colors={m.colors} size={96} radius={26}><Icon name={m.icon} size={40} stroke="#fff" width={1.9} /></Tile3D>
+        <Tile3D colors={m.colors} size={96} radius={26} soft><Icon name={m.icon} size={40} stroke="#fff" width={1.9} /></Tile3D>
         {m.badge && (
           <span className="absolute -end-1.5 -top-1.5 grid min-w-6 place-items-center rounded-full bg-[#E5484D] px-1.5 py-0.5 text-[11px] font-bold text-white ring-2 ring-white">{m.badge}</span>
         )}

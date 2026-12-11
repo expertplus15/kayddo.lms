@@ -74,6 +74,15 @@ body {
     background: linear-gradient(180deg, rgb(255 255 255 / .42) 0%, rgb(255 255 255 / 0) 100%);
     border-radius: 22px 22px 60% 60% / 22px 22px 30% 30%;
   }
+  /* Tuiles du tableau de bord : reflet et effet verre atténués */
+  .tile-3d.tile-soft {
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / .28),
+      inset 0 -6px 0 rgb(0 0 0 / .12),
+      0 14px 22px -12px var(--glow, rgb(14 124 102 / .5)),
+      0 3px 6px rgb(19 28 38 / .08);
+  }
+  .tile-soft .tile-gloss { opacity: .45; }
   .brand-3d {
     background:
       radial-gradient(circle at 28% 16%, rgb(255 255 255 / .5) 0%, rgb(255 255 255 / 0) 46%),
