@@ -13,10 +13,13 @@ import { allModules, findModule, moduleGroups, recentModuleIds, type ModuleDef }
 import { useI18n } from '@/i18n/I18nProvider'
 import { cn } from '@/lib/cn'
 
+/** « Mon espace » ouvre l'espace étudiant ; les autres modules ouvrent leur tableau de bord. */
+const moduleHref = (id: string) => (id === 'my-space' ? '/etudiant' : `/modules/${id}`)
+
 function ModuleTile({ m }: { m: ModuleDef }) {
   const { t } = useI18n()
   return (
-    <Link to={`/modules/${m.id}`} className="group flex w-[120px] flex-col items-center gap-2.5 text-center outline-none">
+    <Link to={moduleHref(m.id)} className="group flex w-[120px] flex-col items-center gap-2.5 text-center outline-none">
       <span className="relative">
         <Tile3D colors={m.colors} size={96} radius={26}><Icon name={m.icon} size={40} stroke="#fff" width={1.9} /></Tile3D>
         {m.badge && (
@@ -74,7 +77,7 @@ export function HomePage() {
         <div className="mt-4 flex flex-wrap items-center gap-2 text-sm">
           <span className="flex items-center gap-1.5 text-muted"><Clock size={15} /> {t('home.recent')}</span>
           {recentModuleIds.map(id => findModule(id)).filter((m): m is ModuleDef => !!m).map(m => (
-            <Link key={m.id} to={`/modules/${m.id}`} className="glass flex items-center gap-2 rounded-full py-1 pe-3 ps-1 hover:bg-white">
+            <Link key={m.id} to={moduleHref(m.id)} className="glass flex items-center gap-2 rounded-full py-1 pe-3 ps-1 hover:bg-white">
               <Tile3D colors={m.colors} size={24} radius={8}><Icon name={m.icon} size={13} stroke="#fff" /></Tile3D>
               <span className="font-semibold text-ink">{t(m.label)}</span>
             </Link>

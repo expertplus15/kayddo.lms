@@ -1,31 +1,17 @@
-import { ArrowLeft, BookOpen, CalendarDays, FileEdit, FolderTree, LayoutDashboard, Library, Settings, Sparkles } from 'lucide-react'
-import type { LucideIcon } from 'lucide-react'
+import { ArrowLeft, Settings, Sparkles } from 'lucide-react'
 import { Link, NavLink } from 'react-router-dom'
 import { client } from '@/config/client'
+import { moduleNav } from '@/data/moduleConfigs'
 import type { ModuleDef } from '@/data/modules'
 import { useI18n } from '@/i18n/I18nProvider'
-import type { Key } from '@/i18n/dict'
 import { cn } from '@/lib/cn'
 import { Icon } from './Icon'
 import { Tile3D } from './Tile3D'
 import { PoweredBy } from './Wordmark'
 
-type NavItem = { to: string; label: Key; icon: LucideIcon }
-const sections: { title?: Key; items: NavItem[] }[] = [
-  { items: [{ to: '', label: 'side.dashboard', icon: LayoutDashboard }] },
-  { title: 'side.catalog', items: [
-    { to: 'programmes', label: 'side.programs', icon: FolderTree },
-    { to: 'cours', label: 'side.courses', icon: BookOpen },
-    { to: 'lecons', label: 'side.lessons', icon: Library },
-  ] },
-  { title: 'side.publishing', items: [
-    { to: 'brouillons', label: 'side.drafts', icon: FileEdit },
-    { to: 'calendrier', label: 'side.schedule', icon: CalendarDays },
-  ] },
-]
-
 export function ModuleSidebar({ module, open, onClose }: { module: ModuleDef; open: boolean; onClose: () => void }) {
-  const { t } = useI18n()
+  const { t, tx } = useI18n()
+  const sections = moduleNav(module.id)
   const base = `/modules/${module.id}`
   return (
     <>
@@ -57,11 +43,11 @@ export function ModuleSidebar({ module, open, onClose }: { module: ModuleDef; op
         <nav className="mt-4 flex-1 overflow-y-auto px-3">
           {sections.map((s, i) => (
             <div key={i} className="mb-3">
-              {s.title && <p className="mb-1.5 px-3 text-[11px] font-semibold tracking-wider text-white/45">{t(s.title)}</p>}
+              {s.title && <p className="mb-1.5 px-3 text-[11px] font-semibold tracking-wider text-white/45">{tx(s.title)}</p>}
               {s.items.map(item => (
                 <NavLink
-                  key={item.to}
-                  to={item.to ? `${base}/${item.to}` : base}
+                  key={item.slug}
+                  to={item.slug ? `${base}/${item.slug}` : base}
                   end
                   onClick={onClose}
                   className={({ isActive }) => cn(
@@ -69,7 +55,7 @@ export function ModuleSidebar({ module, open, onClose }: { module: ModuleDef; op
                     isActive ? 'side-active font-semibold text-white' : 'text-white/70 hover:bg-white/5 hover:text-white',
                   )}
                 >
-                  <item.icon size={18} strokeWidth={1.8} /> {t(item.label)}
+                  <item.icon size={18} strokeWidth={1.8} /> {tx(item.label)}
                 </NavLink>
               ))}
             </div>

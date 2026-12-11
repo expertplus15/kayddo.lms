@@ -1,6 +1,8 @@
-import { Route, Routes } from 'react-router-dom'
+import { Route, Routes, useOutletContext, useParams } from 'react-router-dom'
+import type { ModuleDef } from '@/data/modules'
 import { ModuleLayout } from '@/layouts/ModuleLayout'
 import { ComingSoon } from '@/pages/ComingSoon'
+import { GenericDashboard, GenericSubPage } from '@/pages/GenericModule'
 import { HomePage } from '@/pages/HomePage'
 import { LoginPage } from '@/pages/LoginPage'
 import { ModuleDashboard } from '@/pages/ModuleDashboard'
@@ -11,9 +13,30 @@ import { DraftsPage } from '@/pages/programs/DraftsPage'
 import { LessonsPage } from '@/pages/programs/LessonsPage'
 import { ProgramsPage } from '@/pages/programs/ProgramsPage'
 import { SchedulePage } from '@/pages/programs/SchedulePage'
-import { useOutletContext } from 'react-router-dom'
-import type { ModuleDef } from '@/data/modules'
-import type { ReactNode } from 'react'
+
+/** Pages dédiées du module « Programmes et cours ». */
+const programsPages: Record<string, () => JSX.Element> = {
+  programmes: ProgramsPage,
+  cours: CoursesPage,
+  lecons: LessonsPage,
+  brouillons: DraftsPage,
+  calendrier: SchedulePage,
+}
+
+function ModuleIndex() {
+  const module = useOutletContext<ModuleDef>()
+  return module.id === 'programs' ? <ModuleDashboard /> : <GenericDashboard />
+}
+
+function ModulePage() {
+  const module = useOutletContext<ModuleDef>()
+  const { page = '' } = useParams()
+  if (module.id === 'programs') {
+    const Page = programsPages[page]
+    return Page ? <Page /> : <ComingSoon />
+  }
+  return <GenericSubPage />
+}
 
 export default function App() {
   return (
@@ -22,21 +45,11 @@ export default function App() {
       <Route path="/" element={<HomePage />} />
       <Route path="/etudiant" element={<StudentPage />} />
       <Route path="/modules/:moduleId" element={<ModuleLayout />}>
-        <Route index element={<ModuleDashboard />} />
-        <Route path="programmes" element={<OnlyReady><ProgramsPage /></OnlyReady>} />
-        <Route path="cours" element={<OnlyReady><CoursesPage /></OnlyReady>} />
-        <Route path="lecons" element={<OnlyReady><LessonsPage /></OnlyReady>} />
-        <Route path="brouillons" element={<OnlyReady><DraftsPage /></OnlyReady>} />
-        <Route path="calendrier" element={<OnlyReady><SchedulePage /></OnlyReady>} />
+        <Route index element={<ModuleIndex />} />
+        <Route path=":page" element={<ModulePage />} />
         <Route path="*" element={<ComingSoon />} />
       </Route>
       <Route path="*" element={<NotFound />} />
     </Routes>
   )
-}
-
-/** Les pages internes n'existent que pour le module « Programmes et cours ». */
-function OnlyReady({ children }: { children: ReactNode }) {
-  const module = useOutletContext<ModuleDef>()
-  return module.ready ? <>{children}</> : <ComingSoon />
 }

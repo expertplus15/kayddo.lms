@@ -1,7 +1,10 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { dictionaries, type Key, type Lang } from './dict'
 
-type Ctx = { lang: Lang; setLang: (l: Lang) => void; t: (k: Key, vars?: Record<string, string | number>) => string; dir: 'ltr' | 'rtl' }
+/** Texte propre à un module : français et anglais obligatoires, arabe facultatif (sinon anglais). */
+export type Text = { fr: string; en: string; ar?: string }
+
+type Ctx = { lang: Lang; setLang: (l: Lang) => void; t: (k: Key, vars?: Record<string, string | number>) => string; tx: (text: Text) => string; dir: 'ltr' | 'rtl' }
 const I18nContext = createContext<Ctx | null>(null)
 
 export function I18nProvider({ children }: { children: ReactNode }) {
@@ -18,6 +21,7 @@ export function I18nProvider({ children }: { children: ReactNode }) {
     lang,
     setLang,
     dir,
+    tx: text => text[lang] ?? text.en,
     t: (k, vars) => {
       let s = dictionaries[lang][k] ?? dictionaries.fr[k] ?? k
       if (vars) for (const [name, v] of Object.entries(vars)) s = s.replace(`{${name}}`, String(v))
