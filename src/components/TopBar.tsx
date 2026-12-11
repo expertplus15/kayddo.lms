@@ -1,4 +1,5 @@
-import { Bell, ChevronDown, LayoutGrid, MapPin, Menu, Moon } from 'lucide-react'
+import { Bell, ChevronDown, LayoutGrid, LogOut, MapPin, Menu, Moon } from 'lucide-react'
+import { initialsOf, useAuth } from '@/auth/AuthProvider'
 import { Link } from 'react-router-dom'
 import { client } from '@/config/client'
 import { useI18n } from '@/i18n/I18nProvider'
@@ -13,6 +14,7 @@ function today(lang: string) {
 /** Barre du haut. `variant="home"` pour l'accueil, `"module"` dans un module. */
 export function TopBar({ variant, notifications, onMenu }: { variant: 'home' | 'module'; notifications: number; onMenu?: () => void }) {
   const { t, lang } = useI18n()
+  const auth = useAuth()
   return (
     <header className="glass sticky top-0 z-30 flex h-16 items-center gap-3 border-x-0 border-t-0 px-4 sm:px-6">
       {onMenu && (
@@ -65,7 +67,17 @@ export function TopBar({ variant, notifications, onMenu }: { variant: 'home' | '
         <button className="rounded-xl p-2 text-ink-2 hover:bg-black/5" aria-label={t('top.darkMode')}>
           <Moon size={20} />
         </button>
-        <span className="grid size-9 place-items-center rounded-full bg-ink font-display text-sm font-bold text-white" title={t('top.account')}>DS</span>
+        {auth.access?.is_platform_admin && (
+          <span className="hidden rounded-full bg-ink px-2.5 py-1 text-[11px] font-bold tracking-wide text-white md:inline">{t('auth.superAdmin')}</span>
+        )}
+        <span className="grid size-9 place-items-center rounded-full bg-ink font-display text-sm font-bold text-white" title={auth.session?.user.email ?? t('top.account')}>
+          {auth.session ? initialsOf(auth.session) : 'DS'}
+        </span>
+        {auth.session && (
+          <button onClick={() => void auth.signOut()} className="rounded-xl p-2 text-ink-2 hover:bg-black/5" aria-label={t('auth.signOut')} title={t('auth.signOut')}>
+            <LogOut size={20} />
+          </button>
+        )}
       </div>
     </header>
   )

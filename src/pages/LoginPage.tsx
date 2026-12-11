@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
-import { Lock, Mail } from 'lucide-react'
-import { useNavigate } from 'react-router-dom'
+import { Lock, Mail, User } from 'lucide-react'
+import { Navigate, useLocation, useNavigate } from 'react-router-dom'
+import { useAuth } from '@/auth/AuthProvider'
 import { Icon } from '@/components/Icon'
 import { LangSwitch } from '@/components/LangSwitch'
 import { PoweredBy } from '@/components/Wordmark'
@@ -12,9 +13,42 @@ export function LoginPage() {
   const navigate = useNavigate()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [fullName, setFullName] = useState('')
+  const [mode, setMode] = useState<'signin' | 'signup'>('signin')
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const [notice, setNotice] = useState('')
+  const auth = useAuth()
+  const location = useLocation()
+  const from = (location.state as { from?: string } | null)?.from || '/'
 
-  // Démo : aucune vérification. Supabase Auth prendra le relais plus tard.
-  const submit = (e: FormEvent) => { e.preventDefault(); navigate('/') }
+  if (auth.configured && auth.session) return <Navigate to={from} replace />
+
+  const submit = async (e: FormEvent) => {
+    e.preventDefault()
+    setError(''); setNotice('')
+    if (!auth.configured) { navigate('/'); return }
+    setBusy(true)
+    if (mode === 'signin') {
+      const res = await auth.signIn(email, password)
+      setBusy(false)
+      if (res.error === 'unconfirmed') setError(t('login.unconfirmed'))
+      else if (res.error) setError(t('login.error'))
+      else navigate(from, { replace: true })
+    } else {
+      const res = await auth.signUp(email, password, fullName)
+      setBusy(false)
+      if (res.error) setError(res.error)
+      else { setNotice(t('login.signupDone')); setMode('signin'); setPassword('') }
+    }
+  }
+
+  const forgot = async () => {
+    setError(''); setNotice('')
+    if (!email) { setError(t('login.resetNeedEmail')); return }
+    await auth.resetPassword(email)
+    setNotice(t('login.resetSent'))
+  }
 
   return (
     <div className="grid min-h-screen lg:grid-cols-[1.1fr_1fr]">
@@ -33,8 +67,18 @@ export function LoginPage() {
       <main className="flex flex-col items-center justify-center px-4 py-10">
         <div className="mb-6 self-end lg:absolute lg:end-6 lg:top-6"><LangSwitch /></div>
         <form onSubmit={submit} className="glass w-full max-w-[440px] rounded-3xl p-9">
-          <h1 className="font-display text-2xl font-bold">{t('login.title')}</h1>
-          <p className="mt-1 text-sm text-muted">{t('login.intro')}</p>
+          <h1 className="font-display text-2xl font-bold">{t(mode === 'signin' ? 'login.title' : 'login.signupTitle')}</h1>
+          <p className="mt-1 text-sm text-muted">{t(mode === 'signin' ? 'login.intro' : 'login.signupIntro')}</p>
+
+          {mode === 'signup' && (
+            <>
+              <label className="mt-6 block text-sm font-semibold text-ink-2">{t('login.fullName')}</label>
+              <span className="mt-1.5 flex items-center gap-2 rounded-xl bg-white px-3 py-2.5 ring-1 ring-line focus-within:ring-2 focus-within:ring-kgreen">
+                <User size={18} className="text-muted" />
+                <input required value={fullName} onChange={e => setFullName(e.target.value)} className="w-full bg-transparent outline-none" autoComplete="name" />
+              </span>
+            </>
+          )}
 
           <label className="mt-6 block text-sm font-semibold text-ink-2">{t('login.email')}</label>
           <span className="mt-1.5 flex items-center gap-2 rounded-xl bg-white px-3 py-2.5 ring-1 ring-line focus-within:ring-2 focus-within:ring-kgreen">
@@ -45,15 +89,32 @@ export function LoginPage() {
           <label className="mt-4 block text-sm font-semibold text-ink-2">{t('login.password')}</label>
           <span className="mt-1.5 flex items-center gap-2 rounded-xl bg-white px-3 py-2.5 ring-1 ring-line focus-within:ring-2 focus-within:ring-kgreen">
             <Lock size={18} className="text-muted" />
-            <input type="password" required value={password} onChange={e => setPassword(e.target.value)} className="w-full bg-transparent outline-none" autoComplete="current-password" />
+            <input type="password" required minLength={mode === 'signup' ? 8 : undefined} value={password} onChange={e => setPassword(e.target.value)} className="w-full bg-transparent outline-none" autoComplete={mode === 'signin' ? 'current-password' : 'new-password'} />
           </span>
+          {mode === 'signup' && <p className="mt-1 text-xs text-muted">{t('login.passwordRule')}</p>}
 
-          <div className="mt-3 text-end">
-            <button type="button" className="text-sm font-semibold text-kgreen-deep hover:underline">{t('login.forgot')}</button>
-          </div>
+          {mode === 'signin' && (
+            <div className="mt-3 text-end">
+              <button type="button" onClick={() => void forgot()} className="text-sm font-semibold text-kgreen-deep hover:underline">{t('login.forgot')}</button>
+            </div>
+          )}
 
-          <button type="submit" className="brand-3d mt-5 w-full rounded-xl py-3 font-display font-bold text-white">{t('login.submit')}</button>
-          <p className="mt-4 text-center text-xs text-muted">{t('login.demo')}</p>
+          {error && <p role="alert" className="mt-4 rounded-xl bg-[#FDECEC] px-3 py-2 text-sm text-[#B42318]">{error}</p>}
+          {notice && <p role="status" className="mt-4 rounded-xl bg-[#E8F6F1] px-3 py-2 text-sm text-kgreen-deep">{notice}</p>}
+
+          <button type="submit" disabled={busy} className="brand-3d mt-5 w-full rounded-xl py-3 font-display font-bold text-white disabled:opacity-60">
+            {busy ? t('login.busy') : t(mode === 'signin' ? 'login.submit' : 'login.signup')}
+          </button>
+
+          {auth.configured ? (
+            <p className="mt-4 text-center text-sm">
+              <button type="button" onClick={() => { setMode(mode === 'signin' ? 'signup' : 'signin'); setError(''); setNotice('') }} className="font-semibold text-kgreen-deep hover:underline">
+                {t(mode === 'signin' ? 'login.signup' : 'login.haveAccount')}
+              </button>
+            </p>
+          ) : (
+            <p className="mt-4 text-center text-xs text-muted">{t('login.notConfigured')}</p>
+          )}
         </form>
       </main>
     </div>

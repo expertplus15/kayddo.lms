@@ -3,7 +3,26 @@
 Première version de l'interface Kayddo LMS, construite d'après les maquettes validées
 (accueil en tuiles 3D, verre léger, Kaly le robot, tableau de bord de module style Caisse Kayddo Commerce).
 
-Les données sont des **exemples** (`src/data/mock.ts`). Rien n'est encore relié à Supabase ni à GitHub.
+Les écrans affichent encore des **exemples** (`src/data/mock.ts`). La connexion passe par Supabase Auth
+(projet « lms.kayddo ») dès que `.env.local` est renseigné ; sans ce fichier, l'application tourne en mode démonstration.
+
+## Base de données (lot 1 : socle multi-client)
+
+- `supabase/migrations/` : schéma appliqué au projet « lms.kayddo » (clients, domaines, image, profils,
+  rôles et permissions, membres, invitations, journal d'audit en ajout seul, super admin unique).
+- Chaque table métier porte `tenant_id` ; les règles RLS isolent les clients entre eux.
+- Super admin : `expertplus15@gmail.com`, inscrit dans `platform_admins` (modifiable par migration seulement),
+  reconnu après confirmation de son adresse e-mail.
+- `supabase/tests/rls_isolation.sql` : test d'isolation (deux clients fictifs, tout est annulé à la fin).
+  Il doit se terminer par le message `RLS_OK`.
+
+## Configuration
+
+```bash
+cp .env.example .env.local   # puis renseigner l'URL et la clé publiable du projet
+```
+
+Aucune clé secrète dans le dépôt : seule la clé publiable (`sb_publishable_…`) est utilisée côté navigateur.
 
 ## Lancer l'application
 

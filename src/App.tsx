@@ -1,4 +1,5 @@
 import { Route, Routes, useOutletContext, useParams } from 'react-router-dom'
+import { RequireAuth } from '@/auth/RequireAuth'
 import type { ModuleDef } from '@/data/modules'
 import { ModuleLayout } from '@/layouts/ModuleLayout'
 import { ComingSoon } from '@/pages/ComingSoon'
@@ -42,9 +43,9 @@ export default function App() {
   return (
     <Routes>
       <Route path="/connexion" element={<LoginPage />} />
-      <Route path="/" element={<HomePage />} />
-      <Route path="/etudiant" element={<StudentPage />} />
-      <Route path="/modules/:moduleId" element={<ModuleLayout />}>
+      <Route path="/" element={<RequireAuth><HomePage /></RequireAuth>} />
+      <Route path="/etudiant" element={<RequireAuth><StudentPage /></RequireAuth>} />
+      <Route path="/modules/:moduleId" element={<RequireAuth><ModuleLayout /></RequireAuth>}>
         <Route index element={<ModuleIndex />} />
         <Route path=":page" element={<ModulePage />} />
         <Route path="*" element={<ComingSoon />} />
