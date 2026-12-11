@@ -44,11 +44,11 @@ body {
   }
   /* Verre atténué : cartes de familles de modules (tableau de bord) */
   .glass-soft {
-    background-color: rgb(255 255 255 / .93);
-    backdrop-filter: blur(4px);
-    -webkit-backdrop-filter: blur(4px);
+    background-color: rgb(255 255 255 / .97);
+    backdrop-filter: blur(2px);
+    -webkit-backdrop-filter: blur(2px);
     border-color: #E6ECEF;
-    box-shadow: 0 3px 10px rgb(19 28 38 / .035);
+    box-shadow: 0 2px 6px rgb(19 28 38 / .03);
   }
   /* Carte de chiffre clé (style Caisse Kayddo Commerce) */
   .kpi-card {
